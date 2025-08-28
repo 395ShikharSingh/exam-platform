@@ -1,0 +1,63 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        Int @id @default(autoincrement())
+  email     String
+  password  String
+}
+
+model User {
+  id        Int @id @default(autoincrement())
+  name      String
+  email     String @unique
+  password  String
+  answer    Answer[]
+  review    Review[]
+}
+
+model Test {
+  id        Int @id @default(autoincrement())
+  marks     Int
+  time      DateTime  
+  question  Question[]
+}
+
+model Answer {
+  id          Int @id @default(autoincrement())
+  questionID  Int 
+  userId      Int 
+  answer      String
+  user        User @relation(fields: [userId], references: [id])
+  question    Question @relation(fields: [questionID], references: [id])
+}
+
+model Question {
+  id        Int @id @default(autoincrement())
+  testId    Int 
+  type      QuestionType
+  prompt    String
+  test      Test @relation(fields: [testId], references: [id])
+  answers   Answer[]
+}
+
+model Review {
+  id        Int @id @default(autoincrement())
+  star      String
+  comment   String
+  userId    Int 
+  user      User @relation(fields: [userId], references: [id])
+}
+
+enum QuestionType {
+  LETTER
+  EASSY
+  COMPRIHANSION
+}
